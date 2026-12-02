@@ -451,6 +451,9 @@ do
   -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
   vim.cmd.colorscheme 'catppuccin'
 
+  -- Highlight matching opening and closing tags, as well as matching brackets.
+  vim.pack.add { gh 'andymass/vim-matchup' }
+
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
   require('todo-comments').setup { signs = false }
