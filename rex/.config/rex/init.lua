@@ -31,7 +31,7 @@ for index = 1, 9 do
 end
 
 local function pick_directory()
-  local items = {}
+  local items = { { id = "browse", title = "Browse in Finder…", icon = "folder" } }
   local home = os.getenv("HOME")
   local history = rex.exec({ "zoxide", "query", "--list" })
     or rex.exec({ "/opt/homebrew/bin/zoxide", "query", "--list" })
@@ -54,7 +54,23 @@ local function pick_directory()
 
   items[#items + 1] = { id = "other", title = "Enter a directory…", icon = "folder" }
   local path = rex.ui.pick({ title = "New space", placeholder = "Search directories", items = items })
-  if path == "other" then
+  if path == "browse" then
+    local choice = assert(rex.exec({ "/usr/bin/osascript", "-l", "JavaScript", "-e", [[
+      ObjC.import("AppKit")
+      function run() {
+        const app = $.NSApplication.sharedApplication
+        app.setActivationPolicy($.NSApplicationActivationPolicyAccessory)
+        const panel = $.NSOpenPanel.openPanel
+        panel.title = "Choose a folder for the new Rex space"
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        app.activateIgnoringOtherApps(true)
+        return panel.runModal === $.NSModalResponseOK ? ObjC.unwrap(panel.URL.path) : ""
+      }
+    ]] }, { timeout = 30 }))
+    if not choice.ok then error(choice.stderr, 0) end
+    path = choice.stdout:gsub("\n$", "")
+  elseif path == "other" then
     path = rex.ui.input({ title = "Open space in directory", value = os.getenv("HOME") .. "/" })
   end
   if not path or path == "" then return end
