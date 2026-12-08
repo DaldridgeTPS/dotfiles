@@ -1,12 +1,34 @@
-rex.bind("ctrl+1", "client.tab.goto", { index = 1 })
-rex.bind("ctrl+2", "client.tab.goto", { index = 2 })
-rex.bind("ctrl+3", "client.tab.goto", { index = 3 })
-rex.bind("ctrl+4", "client.tab.goto", { index = 4 })
-rex.bind("ctrl+5", "client.tab.goto", { index = 5 })
-rex.bind("ctrl+6", "client.tab.goto", { index = 6 })
-rex.bind("ctrl+7", "client.tab.goto", { index = 7 })
-rex.bind("ctrl+8", "client.tab.goto", { index = 8 })
-rex.bind("ctrl+9", "client.tab.goto", { index = 9 })
+rex.action({
+  name = "select_space_tab",
+  title = "Go to Tab in Current Space",
+  args = { index = "integer" },
+  run = function(ctx, args)
+    if not ctx.session_id then return end
+    local space = assert(rex.call("session.view", { session_id = ctx.session_id }))
+    local tab = space.windows[args.index]
+    if tab then
+      rex.client.queue("session.select", { session_id = ctx.session_id, window_id = tab.window_id })
+    end
+  end,
+})
+
+rex.action({
+  name = "select_space_by_number",
+  title = "Go to Space by Number",
+  args = { index = "integer" },
+  run = function(_, args)
+    local result = assert(rex.call("session.list"))
+    local space = result.sessions[args.index]
+    if space then
+      rex.client.queue("session.select", { session_id = space.session_id })
+    end
+  end,
+})
+
+for index = 1, 9 do
+  rex.bind("cmd+[Digit" .. index .. "]", "select_space_by_number", { index = index })
+  rex.bind("ctrl+" .. index, "select_space_tab", { index = index })
+end
 
 local function pick_directory()
   local items = {}
